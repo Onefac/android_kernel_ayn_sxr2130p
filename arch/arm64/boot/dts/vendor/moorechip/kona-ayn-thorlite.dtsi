@@ -231,3 +231,158 @@
 &mdss_mdp {
 	connectors = <&sde_dsi &sde_dsi1 &sde_dp &sde_rscc>;
 };
+
+&soc {
+	ts2_avdd_3v0: ts2-avdd-3v0-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "ts2_avdd_3v0";
+		regulator-min-microvolt = <3000000>;
+		regulator-max-microvolt = <3000000>;
+		regulator-enable-ramp-delay = <233>;
+		gpio = <&tlmm 95 0>;
+		enable-active-high;
+		regulator-boot-on;
+		pinctrl-names = "default";
+		pinctrl-0 = <&ts2_avdd_en_pin>;
+	};
+
+	ts2_vddio_1v8: ts2-vddio-1v8-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "ts2_vddio_1v8";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-enable-ramp-delay = <233>;
+		gpio = <&tlmm 96 0>;
+		enable-active-high;
+		regulator-boot-on;
+		pinctrl-names = "default";
+		pinctrl-0 = <&ts2_dvdd_en_pin>;
+	};
+};
+
+&tlmm {
+	ts2_avdd_en_pin: ts2_avdd_en_pin {
+		mux {
+			pins = "gpio95";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio95";
+			drive-strength = <8>;
+			bias-disable;
+			output-high;
+		};
+	};
+
+	ts2_dvdd_en_pin: ts2_dvdd_en_pin {
+		mux {
+			pins = "gpio96";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio96";
+			drive-strength = <8>;
+			bias-disable;
+			output-high;
+		};
+	};
+
+	pmx_ts2_int_active {
+		ts2_int_active: ts2_int_active {
+			mux {
+				pins = "gpio15";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio15";
+				drive-strength = <8>;
+				bias-pull-up;
+			};
+		};
+	};
+
+	pmx_ts2_int_suspend {
+		ts2_int_suspend: ts2_int_suspend {
+			mux {
+				pins = "gpio15";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio15";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+	};
+
+	pmx_ts2_reset_active {
+		ts2_reset_active: ts2_reset_active {
+			mux {
+				pins = "gpio14";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio14";
+				drive-strength = <8>;
+				bias-pull-up;
+			};
+		};
+	};
+
+	pmx_ts2_reset_suspend {
+		ts2_reset_suspend: ts2_reset_suspend {
+			mux {
+				pins = "gpio14";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio14";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+	};
+};
+
+&pm8150_l10 {
+	regulator-min-microvolt = <2960000>;
+	qcom,init-voltage = <2960000>;
+	qcom,init-mode = <RPMH_REGULATOR_MODE_HPM>;
+	regulator-always-on;
+};
+
+&qupv3_se0_i2c {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	status = "ok";
+	qcom,i2c-touch-active = "focaltech,fts_ts";
+
+	focaltech@38 {
+		compatible = "focaltech,fts_ts";
+		reg = <0x38>;
+
+		interrupt-parent = <&tlmm>;
+		interrupts = <15 0x2008>;
+		focaltech,reset-gpio = <&tlmm 14 0x00>;
+		focaltech,irq-gpio = <&tlmm 15 0x2008>;
+		focaltech,display-coords = <0 0 1080 1240>;
+		focaltech,max-touch-number = <10>;
+		focaltech,ic-type = <0x54220402>;
+		focaltech,touch-type = "secondary";
+
+		vdd-supply = <&ts2_avdd_3v0>;
+		vcc_i2c-supply = <&ts2_vddio_1v8>;
+
+		pinctrl-names = "pmx_ts_active", "pmx_ts_suspend";
+		pinctrl-0 = <&ts2_int_active &ts2_reset_active>;
+		pinctrl-1 = <&ts2_int_suspend &ts2_reset_suspend>;
+		panel = <&dsi_ch13726a_boe_video>;
+	};
+};
