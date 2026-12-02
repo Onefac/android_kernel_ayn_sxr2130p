@@ -1,5 +1,6 @@
 #include "kona-moorechip-common.dtsi"
 #include "dsi-panel-icna3520-chipone-dsc-cmd.dtsi"
+#include "dsi-panel-ch13726a-boe-video.dtsi"
 
 &kona_qrd_batterydata {
 	#include "fg-gen4-batterydata-8119937-6000mah.dtsi"
@@ -107,4 +108,126 @@
 
 &fan0 {
 	status = "disabled";
+};
+
+&soc {
+	display_sec_panel_vddio: display-sec-panel-vddio-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "display_sec_panel_vddio";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-enable-ramp-delay = <233>;
+		gpio = <&tlmm 97 0>;
+		enable-active-high;
+		regulator-boot-on;
+		pinctrl-names = "default";
+		pinctrl-0 = <&display_sec_panel_vddio_en>;
+	};
+
+	dsi1_panel_pwr_supply: dsi1_panel_pwr_supply {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		qcom,panel-supply-entry@0 {
+			reg = <0>;
+			qcom,supply-name = "vddio";
+			qcom,supply-min-voltage = <1800000>;
+			qcom,supply-max-voltage = <1800000>;
+			qcom,supply-enable-load = <62000>;
+			qcom,supply-disable-load = <80>;
+			qcom,supply-post-on-sleep = <20>;
+		};
+
+		qcom,panel-supply-entry@1 {
+			reg = <1>;
+			qcom,supply-name = "vdd";
+			qcom,supply-min-voltage = <2856000>;
+			qcom,supply-max-voltage = <2856000>;
+			qcom,supply-enable-load = <857000>;
+			qcom,supply-disable-load = <0>;
+			qcom,supply-post-on-sleep = <0>;
+		};
+
+		qcom,panel-supply-entry@2 {
+			reg = <2>;
+			qcom,supply-name = "vdd1v2";
+			qcom,supply-min-voltage = <1200000>;
+			qcom,supply-max-voltage = <1200000>;
+			qcom,supply-enable-load = <100000>;
+			qcom,supply-disable-load = <10>;
+		};
+	};
+};
+
+&tlmm {
+	display_sec_panel_vddio_en: display_sec_panel_vddio_en {
+		mux {
+			pins = "gpio97";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio97";
+			drive-strength = <8>;
+			bias-disable;
+			output-high;
+		};
+	};
+};
+
+&dsi_ch13726a_boe_video {
+	qcom,panel-sec-supply-entries = <&dsi1_panel_pwr_supply>;
+	qcom,mdss-dsi-sec-bl-pmic-control-type = "bl_ctrl_dcs";
+	qcom,mdss-dsi-bl-min-level = <10>;
+	qcom,mdss-dsi-bl-max-level = <65535>;
+	qcom,mdss-brightness-max-level = <4095>;
+	qcom,mdss-dsi-bl-inverted-dbv;
+	qcom,dsi-select-sec-clocks = "mux_byte_clk1", "mux_pixel_clk1";
+	qcom,platform-sec-reset-gpio = <&tlmm 136 0>;
+
+	qcom,mdss-dsi-display-timings {
+		timing@0 {
+			qcom,mdss-dsi-panel-phy-timings = [00 1b 07 06 16 21 07
+				07 07 02 04 00 17 0c];
+			qcom,display-topology = <1 0 1>, <2 0 1>;
+			qcom,default-topology-index = <0>;
+		};
+	};
+};
+
+&sde_dsi1_active {
+	mux {
+		pins = "gpio136";
+	};
+
+	config {
+		pins = "gpio136";
+	};
+};
+
+&sde_dsi1_suspend {
+	mux {
+		pins = "gpio136";
+	};
+
+	config {
+		pins = "gpio136";
+	};
+};
+
+&pm8150a_l7 {
+	regulator-max-microvolt = <2856000>;
+	qcom,init-mode = <RPMH_REGULATOR_MODE_HPM>;
+};
+
+&sde_dsi1 {
+	status = "okay";
+	qcom,dsi-default-panel = <&dsi_ch13726a_boe_video>;
+	vddio-supply = <&display_sec_panel_vddio>;
+	vdd-supply = <&pm8150a_l7>;
+	vdd1v2-supply = <&pm8150a_l3>;
+};
+
+&mdss_mdp {
+	connectors = <&sde_dsi &sde_dsi1 &sde_dp &sde_rscc>;
 };
