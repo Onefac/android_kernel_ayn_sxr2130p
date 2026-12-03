@@ -6855,6 +6855,17 @@ static struct snd_soc_dai_link ext_disp_be_dai_link[] = {
 	},
 };
 
+static struct snd_soc_dai_link_component awinic_codecs[] = {
+	{
+		.name = "aw883xx_smartpa_0",
+		.dai_name = "aw883xx-aif-0",
+	},
+	{
+		.name = "aw883xx_smartpa_1",
+		.dai_name = "aw883xx-aif-1",
+	},
+};
+
 static struct snd_soc_dai_link msm_mi2s_be_dai_links[] = {
 	{
 		.name = LPASS_BE_PRI_MI2S_RX,
@@ -7634,6 +7645,8 @@ static struct snd_soc_card *populate_snd_card_dailinks(struct device *dev)
 	int total_links = 0;
 	int rc = 0;
 	u32 mi2s_audio_intf = 0;
+	struct device_node *np = NULL;
+	int i;
 	u32 auxpcm_audio_intf = 0;
 	u32 val = 0;
 	u32 wcn_btfm_intf = 0;
@@ -7698,6 +7711,23 @@ static struct snd_soc_card *populate_snd_card_dailinks(struct device *dev)
 				memcpy(msm_kona_dai_links + total_links,
 					msm_mi2s_be_dai_links,
 					sizeof(msm_mi2s_be_dai_links));
+
+				np = of_find_compatible_node(NULL, NULL,
+						"awinic,aw883xx_smartpa");
+				for (i = 0; np && of_device_is_available(np) &&
+				     i < ARRAY_SIZE(msm_mi2s_be_dai_links); i++) {
+					dailink = &msm_kona_dai_links[total_links + i];
+					if (dailink->id !=
+					    MSM_BACKEND_DAI_TERTIARY_MI2S_RX)
+						continue;
+					dailink->codec_name = NULL;
+					dailink->codec_dai_name = NULL;
+					dailink->codecs = awinic_codecs;
+					dailink->num_codecs =
+						ARRAY_SIZE(awinic_codecs);
+				}
+				of_node_put(np);
+
 				total_links +=
 					ARRAY_SIZE(msm_mi2s_be_dai_links);
 			}
