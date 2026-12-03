@@ -102,14 +102,6 @@
 	};
 };
 
-&fan_reg {
-	status = "disabled";
-};
-
-&fan0 {
-	status = "disabled";
-};
-
 &soc {
 	display_sec_panel_vddio: display-sec-panel-vddio-regulator {
 		compatible = "regulator-fixed";
@@ -432,4 +424,27 @@
 			linux,can-disable;
 		};
 	};
+};
+
+&fan_reg {
+	gpio = <&tlmm 0 GPIO_ACTIVE_HIGH>;
+};
+
+&pm8150l_gpios {
+	pm8150l_gpio10_pwm {
+		pmi_gpio10_pwm_active: pmi_gpio10_pwm_active {
+			pins = "gpio10";
+			function = "func1";
+			output-low;
+			bias-disable;
+			drive-push-pull;
+			power-source = <0>;
+			qcom,drive-strength = <3>;
+		};
+	};
+};
+
+&fan0 {
+	pwms = <&pm8150l_pwm 1 50000>;
+	pinctrl-0 = <&pmi_gpio10_pwm_active>;
 };
