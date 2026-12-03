@@ -400,3 +400,36 @@
 	panel = <&dsi_icna3520_chipone_dsc_cmd>;
 	secondary-panel = <&dsi_ch13726a_boe_video>;
 };
+
+&tlmm {
+	custom_key {
+		custom_key_default: custom_key_default {
+			mux {
+				pins = "gpio92";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio92";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
+	};
+};
+
+&soc {
+	gpio_keys {
+		pinctrl-0 = <&key_vol_up_default &custom_key_default>;
+
+		custom_key {
+			label = "custom_key";
+			gpios = <&tlmm 92 GPIO_ACTIVE_LOW>;
+			linux,input-type = <1>;
+			linux,code = <KEY_F24>;
+			gpio-key,wakeup;
+			debounce-interval = <15>;
+			linux,can-disable;
+		};
+	};
+};
