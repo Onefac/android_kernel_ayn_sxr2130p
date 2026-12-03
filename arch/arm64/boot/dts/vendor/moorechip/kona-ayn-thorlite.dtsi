@@ -387,6 +387,10 @@
 	};
 };
 
+&joystick {
+	panel = <&dsi_icna3520_chipone_dsc_cmd>;
+};
+
 &htr3212l {
 	panel = <&dsi_icna3520_chipone_dsc_cmd>;
 	secondary-panel = <&dsi_ch13726a_boe_video>;
