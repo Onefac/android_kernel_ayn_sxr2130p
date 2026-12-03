@@ -482,6 +482,7 @@
 };
 
 &kona_snd {
+	qcom,model = "kona-qrd-awinic-snd-card";
 	qcom,wsa-max-devs = <0>;
 	qcom,audio-routing =
 		"AMIC2", "MIC BIAS2",
