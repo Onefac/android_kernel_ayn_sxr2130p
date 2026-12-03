@@ -408,11 +408,26 @@
 			};
 		};
 	};
+
+	hall_switch_int_active {
+		hall_int_active: hall_int_active {
+			mux {
+				pins = "gpio123";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio123";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
+	};
 };
 
 &soc {
 	gpio_keys {
-		pinctrl-0 = <&key_vol_up_default &custom_key_default>;
+		pinctrl-0 = <&key_vol_up_default &custom_key_default &hall_int_active>;
 
 		custom_key {
 			label = "custom_key";
@@ -421,6 +436,15 @@
 			linux,code = <KEY_F24>;
 			gpio-key,wakeup;
 			debounce-interval = <15>;
+			linux,can-disable;
+		};
+
+		hall_switch {
+			label = "hall_switch";
+			gpios = <&tlmm 123 GPIO_ACTIVE_LOW>;
+			linux,input-type = <5>;
+			linux,code = <SW_LID>;
+			gpio-key,wakeup;
 			linux,can-disable;
 		};
 	};
@@ -447,4 +471,12 @@
 &fan0 {
 	pwms = <&pm8150l_pwm 1 50000>;
 	pinctrl-0 = <&pmi_gpio10_pwm_active>;
+};
+
+&pm8150_l14 {
+	regulator-always-on;
+};
+
+&pm8150a_l8 {
+	regulator-always-on;
 };
